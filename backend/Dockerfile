@@ -1,28 +1,19 @@
 FROM python:3.11-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    curl \
-    && rm -rf /var/lib/apt/lists/*
-
 WORKDIR /app
 
-# Install Python dependencies
-COPY backend/requirements.txt ./backend/requirements.txt
-RUN pip install --no-cache-dir -r ./backend/requirements.txt
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1 libglib2.0-0 build-essential && \
+    rm -rf /var/lib/apt/lists/*
 
-# Copy XAI root module and backend source code
-COPY xai_pcos.py ./
-COPY backend ./backend
+COPY requirements.txt .
 
-WORKDIR /app/backend
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Create runtime directories for uploads and generated reports
-RUN mkdir -p uploads generated_reports
+COPY . .
 
-EXPOSE 8000
+RUN mkdir -p uploads generated_reports && chmod -R 777 uploads generated_reports
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+EXPOSE 7860
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860"]

@@ -9,7 +9,7 @@ export const APP = {
 
 // Where the FastAPI backend lives. Set VITE_API_URL in .env.local to change it, for example
 //   VITE_API_URL=https://api.example.org
-export const API_URL = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
+export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '')
 
 export const IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp']
 export const MAX_UPLOAD_MB = 10
