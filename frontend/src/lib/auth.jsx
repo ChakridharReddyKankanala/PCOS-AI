@@ -42,7 +42,7 @@ export function AuthProvider({ children }) {
     }
   }, [signOut])
 
-  // `data` is the body of verify-registration / verify-login.
+  // `data` is the body of register / login.
   const signIn = useCallback((data) => {
     setTokens({ access: data.access_token, refresh: data.refresh_token })
     setUser({ user_id: data.user_id, role: data.role, full_name: data.full_name })

@@ -1,7 +1,7 @@
 // Every call to the FastAPI backend lives here. The pages never call fetch themselves.
 //
 // Endpoints used (see the Backend Spec):
-//   POST /api/auth/register, /verify-registration, /login, /verify-login, /refresh
+//   POST /api/auth/register, /login, /refresh
 //   GET  /api/users/me
 //   GET  /api/users/available-doctors, /access-requests
 //   POST /api/users/patient-access-requests, /doctor-access-requests, /access-requests/{id}/respond
@@ -9,7 +9,7 @@
 //   GET  /api/analysis/history, /doctor-history, /{analysis_id}
 //   POST /api/reports/{analysis_id}/generate
 //   GET  /api/reports
-//   POST /api/reports/{report_id}/download/request, /download/verify?otp=...   (PDF)
+//   GET  /api/reports/{report_id}/download   (PDF)
 
 import { API_URL } from '../config'
 
@@ -143,12 +143,8 @@ async function request(path, opts = {}) {
 // ---------------------------------------------------------------- account
 
 export const register = (data) => request('/api/auth/register', { method: 'POST', json: data, auth: false })
-export const verifyRegistration = (user_id, otp) =>
-  request('/api/auth/verify-registration', { method: 'POST', json: { user_id, otp }, auth: false })
 export const login = (email, password) =>
   request('/api/auth/login', { method: 'POST', json: { email, password }, auth: false })
-export const verifyLogin = (user_id, otp) =>
-  request('/api/auth/verify-login', { method: 'POST', json: { user_id, otp }, auth: false })
 export const getMe = () => request('/api/users/me')
 
 export const getAvailableDoctors = () => request('/api/users/available-doctors')
@@ -194,14 +190,8 @@ export const getAnalysis = (id) => request(`/api/analysis/${encodeURIComponent(i
 export const generateReport = (analysisId) =>
   request(`/api/reports/${encodeURIComponent(analysisId)}/generate`, { method: 'POST' })
 export const listReports = () => request('/api/reports')
-export const requestDownload = (reportId) =>
-  request(`/api/reports/${encodeURIComponent(reportId)}/download/request`, { method: 'POST' })
-export const verifyDownload = (reportId, otp) =>
-  request(`/api/reports/${encodeURIComponent(reportId)}/download/verify`, {
-    method: 'POST',
-    query: { otp },
-    blob: true,
-  })
+export const downloadReport = (reportId) =>
+  request(`/api/reports/${encodeURIComponent(reportId)}/download`, { blob: true })
 
 // ---------------------------------------------------------------- assistant / llm
 
