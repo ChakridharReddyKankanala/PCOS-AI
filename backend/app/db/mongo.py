@@ -163,7 +163,6 @@ async def connect_db():
         except Exception as e:
             print(f"[MongoDB] Could not create partial index for phone: {e}")
 
-        await db.otp_challenges.create_index("expires_at", expireAfterSeconds=0)
         await db.analyses.create_index([("patient_id", 1), ("created_at", -1)])
         await db.reports.create_index([("patient_id", 1), ("created_at", -1)])
         await db.patient_access.create_index([("doctor_id", 1), ("used", 1), ("patient_id", 1)])

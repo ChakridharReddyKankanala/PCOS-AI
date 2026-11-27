@@ -42,7 +42,7 @@ export default function ReportActions({ analysisId }) {
         PDF report
       </h3>
       <p className="mt-1 max-w-[60ch] text-ink-2">
-        Make a PDF of this result. Downloading it needs a code that is emailed to your account.
+        Make and download a PDF of this result.
       </p>
 
       {reports === null ? (

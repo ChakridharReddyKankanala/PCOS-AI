@@ -1,12 +1,10 @@
 from datetime import datetime,timezone
 from uuid import uuid4
-from fastapi import APIRouter,Depends,HTTPException,BackgroundTasks
+from fastapi import APIRouter,Depends,HTTPException
 from fastapi.responses import FileResponse
 from app.core.deps import get_current_user
 from app.core.doctor_access import doctor_patient_access, doctor_patient_ids
 from app.db.mongo import get_db
-from app.services.otp_service import create_otp_challenge,verify_otp_challenge
-from app.services.notification_service import send_otp_email
 from app.reporting.llm_service import generate_clinical_summary
 from app.reporting.pdf_generator import generate_pdf
 from app.core.config import settings
@@ -32,23 +30,12 @@ async def report_history(user=Depends(get_current_user)):
         patient=await get_db().users.find_one({"_id":r.get("patient_id")}) or {}
         out.append({"report_id":r["_id"],"analysis_id":r["analysis_id"],"patient_id":r.get("patient_id"),"patient_name":patient.get("full_name","Patient"),"created_at":r["created_at"].isoformat(),"status":r["status"]})
     return out
-@router.post("/{report_id}/download/request")
-async def request_download(report_id:str,bg:BackgroundTasks,user=Depends(get_current_user)):
+@router.get("/{report_id}/download")
+async def download_report(report_id:str,user=Depends(get_current_user)):
     query={"_id":report_id}
     if user["role"] != "doctor": query["patient_id"] = user["user_id"]
     r=await get_db().reports.find_one(query)
     if not r: raise HTTPException(404,"Report not found")
     if user["role"] == "doctor" and not await doctor_patient_access(get_db(),user["user_id"],r.get("patient_id")):
         raise HTTPException(404,"Report not found")
-    otp=await create_otp_challenge(user["user_id"],f"report_download:{report_id}"); bg.add_task(send_otp_email,user["email"],otp,"report download")
-    return {"message":"OTP sent for report download"}
-@router.post("/{report_id}/download/verify")
-async def verify_download(report_id:str,otp:str,user=Depends(get_current_user)):
-    query={"_id":report_id}
-    if user["role"] != "doctor": query["patient_id"] = user["user_id"]
-    r=await get_db().reports.find_one(query)
-    if not r: raise HTTPException(404,"Report not found")
-    if user["role"] == "doctor" and not await doctor_patient_access(get_db(),user["user_id"],r.get("patient_id")):
-        raise HTTPException(404,"Report not found")
-    if not await verify_otp_challenge(user["user_id"],f"report_download:{report_id}",otp): raise HTTPException(400,"Invalid or expired OTP")
     return FileResponse(r["file_path"],media_type="application/pdf",filename=f"PCOS-XAI-{report_id}.pdf")
